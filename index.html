@@ -975,7 +975,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
     out.widthText = '|a| = ' + fmt(Math.abs(a));
 
     // 顶点轨迹：x_v = -b/(2a) 时 y_v = c - a·x_v²（固定 a、c 的族）
-    out.vertexTrace = a === 0 ? null : { shape: 'y = ' + fmt(c) + ' - ' + fmt(Math.abs(a)) + 'x²' };
+    out.vertexTrace = { shape: expression({ a: -a, b: 0, c: c }) };
     return out;
   }
 
@@ -1294,7 +1294,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
             return '<p>再做一个观察：固定 a 和 c，只改 b，顶点会连成一条新的抛物线。a > 0 时，这条轨迹也是开口向下的一条线。</p>' +
               '<p>所以 b 不是「把图像整体往左往右推」的旋钮，它把顶点沿轨迹推走，同时改变高度。</p>';
           },
-          formula: function (ctx) { return '顶点轨迹：y = c - a·x² = ' + ctx.fmt(ctx.c) + ' - ' + ctx.fmt(Math.abs(ctx.a)) + 'x²'; }
+          formula: function (ctx) { return ctx.an.vertexTrace ? '顶点轨迹：y = c - a·x² = ' + ctx.an.vertexTrace.shape.slice(4) : 'a = 0 时没有抛物线顶点'; }
         }
       ],
       extraChallenge: {
@@ -1739,7 +1739,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
         lines: [
           '固定 a = ' + a + '、c = ' + c + '，把 b 依次取 0、2、4。',
           'b = 0 → 顶点 (' + M.fmt(0) + ', ' + M.fmt(c) + ')；b = 2 → (' + M.fmt(-2 / (2 * a)) + ', ' + M.fmt(c - 4 / (4 * a)) + ')；b = 4 → (' + M.fmt(-4 / (2 * a)) + ', ' + M.fmt(c - 16 / (4 * a)) + ')。',
-          '三个顶点都落在 y = ' + M.fmt(c) + ' - ' + M.fmt(Math.abs(a)) + 'x² 上，所以 b 不是水平平移旋钮。'
+          '三个顶点都落在 ' + M.expression({ a: -a, b: 0, c: c }) + ' 上，所以 b 不是水平平移旋钮。'
         ]
       };
     }
