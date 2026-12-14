@@ -246,13 +246,14 @@ input { font: inherit; color: inherit; }
 
 .field { display: block; margin-top: 14px; }
 .field__label { display: block; font-size: 14px; color: var(--ink-2); margin-bottom: 7px; }
-input[type="text"], input[type="url"], input[type="password"], input[type="number"] {
+input[type="text"], input[type="url"], input[type="number"] {
   width: 100%; min-height: 46px; padding: 0 14px;
   border: 1px solid var(--line); border-radius: var(--radius-ctl);
   background: #fff; font-size: 15px;
   transition: border-color .16s ease-out;
 }
-input[type="text"]:hover, input[type="url"]:hover, input[type="password"]:hover, input[type="number"]:hover { border-color: #CBD2DA; }
+.key-mask { -webkit-text-security: disc; text-security: disc; }
+input[type="text"]:hover, input[type="url"]:hover, input[type="number"]:hover { border-color: #CBD2DA; }
 input[aria-invalid="true"] { border-color: var(--danger); background: var(--danger-wash); }
 .hint { margin-top: 10px; font-size: 13.5px; color: var(--ink-3); min-height: 20px; }
 .hint.is-warn { color: var(--amber); }
@@ -818,7 +819,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
       </label>
       <label class="field" for="mKey">
         <span class="field__label">API Key（只存在本页内存，不写入文件）</span>
-        <input id="mKey" type="password" autocomplete="off" placeholder="仅在本次会话内存中使用">
+        <input id="mKey" type="text" class="key-mask" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="仅在本次会话内存中使用">
       </label>
     </div>
 
@@ -975,7 +976,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
     out.widthText = '|a| = ' + fmt(Math.abs(a));
 
     // 顶点轨迹：x_v = -b/(2a) 时 y_v = c - a·x_v²（固定 a、c 的族）
-    out.vertexTrace = { shape: expression({ a: -a, b: 0, c: c }) };
+    out.vertexTrace = a === 0 ? null : { shape: 'y = ' + fmt(c) + ' - ' + fmt(Math.abs(a)) + 'x²' };
     return out;
   }
 
@@ -1294,7 +1295,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
             return '<p>再做一个观察：固定 a 和 c，只改 b，顶点会连成一条新的抛物线。a > 0 时，这条轨迹也是开口向下的一条线。</p>' +
               '<p>所以 b 不是「把图像整体往左往右推」的旋钮，它把顶点沿轨迹推走，同时改变高度。</p>';
           },
-          formula: function (ctx) { return ctx.an.vertexTrace ? '顶点轨迹：y = c - a·x² = ' + ctx.an.vertexTrace.shape.slice(4) : 'a = 0 时没有抛物线顶点'; }
+          formula: function (ctx) { return '顶点轨迹：y = c - a·x² = ' + ctx.fmt(ctx.c) + ' - ' + ctx.fmt(Math.abs(ctx.a)) + 'x²'; }
         }
       ],
       extraChallenge: {
@@ -1739,7 +1740,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
         lines: [
           '固定 a = ' + a + '、c = ' + c + '，把 b 依次取 0、2、4。',
           'b = 0 → 顶点 (' + M.fmt(0) + ', ' + M.fmt(c) + ')；b = 2 → (' + M.fmt(-2 / (2 * a)) + ', ' + M.fmt(c - 4 / (4 * a)) + ')；b = 4 → (' + M.fmt(-4 / (2 * a)) + ', ' + M.fmt(c - 16 / (4 * a)) + ')。',
-          '三个顶点都落在 ' + M.expression({ a: -a, b: 0, c: c }) + ' 上，所以 b 不是水平平移旋钮。'
+          '三个顶点都落在 y = ' + M.fmt(c) + ' - ' + M.fmt(Math.abs(a)) + 'x² 上，所以 b 不是水平平移旋钮。'
         ]
       };
     }
