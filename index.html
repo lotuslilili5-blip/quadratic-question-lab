@@ -639,6 +639,10 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
     scroll-behavior: auto !important;
   }
 }
+  .reviewer-banner{margin:0 auto 18px;max-width:1100px;padding:14px 18px;border:2px solid #b7791f;border-radius:14px;background:#fff8e6;color:#3d2c00;line-height:1.55}
+  .reviewer-banner strong{font-size:1.05rem}
+  .reviewer-banner .rb-steps{font-weight:700;letter-spacing:.02em}
+  .reviewer-banner a{font-weight:700}
 </style>
 </head>
 <body>
@@ -674,6 +678,12 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
 </header>
 
 <main id="main">
+  <div class="reviewer-banner" lang="en">
+    <strong>Predict first — b does more than shift sideways.</strong><br>
+    <span class="rb-steps">1 Predict &middot; 2 Drag b &middot; 3 Compare &middot; ~2 min &middot; No account needed</span><br>
+    Reviewing? Open the <a href="?review=1">2-minute reviewer path</a> — it jumps straight to the b question.
+    The lesson UI is in Chinese; the graph, sliders and numbers carry the core loop, and key buttons are labelled in English too.
+  </div>
 
   <!-- ============ 开始课堂 ============ -->
   <section class="start" id="startView" aria-labelledby="startTitle">
@@ -711,8 +721,8 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
         </section>
 
         <div class="form-actions">
-          <button type="button" class="btn btn--primary btn--lg" id="btnStart">开始诊断</button>
-          <span class="microcopy">约 10 分钟，随时可以重新开始。</span>
+          <button type="button" class="btn btn--primary btn--lg" id="btnStart">开始诊断 · Start</button>
+          <span class="microcopy">约 10 分钟，随时可以重新开始。Full lesson ~10 min; core loop ~2 min.</span>
         </div>
       </div>
 
@@ -741,7 +751,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
         <header class="card__head">
           <div>
             <h2 id="graphTitle">互动函数图</h2>
-            <p class="microcopy" id="graphNote">拖动参数，图像、表达式、顶点与截距同步更新。</p>
+            <p class="microcopy" id="graphNote">拖动参数，图像、表达式、顶点与截距同步更新。Drag the sliders — graph, equation, vertex update live.</p>
           </div>
           <ul class="legend" id="legend" aria-label="图例"></ul>
         </header>
@@ -755,8 +765,8 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
         <p class="error" id="paramError" role="alert" hidden></p>
 
         <div class="param-actions">
-          <button type="button" class="btn btn--soft" id="btnSnapshot">保留当前图像</button>
-          <button type="button" class="btn btn--quiet" id="btnClearSnapshot" disabled>清掉对比</button>
+          <button type="button" class="btn btn--soft" id="btnSnapshot">保留当前图像 · Compare</button>
+          <button type="button" class="btn btn--quiet" id="btnClearSnapshot" disabled>清掉对比 · Clear compare</button>
           <button type="button" class="btn btn--quiet" id="btnResetParams">恢复初始状态</button>
           <button type="button" class="btn btn--quiet" id="btnSetPredict" hidden>回到预测情境</button>
           <button type="button" class="btn btn--quiet" id="btnReplay" disabled>重播变化</button>
@@ -3409,7 +3419,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
     var suffix = app.ui.storage === 'ok'
       ? '进度会自动保存在本机浏览器。'
       : '当前环境不支持本地保存（例如沙箱内打开），进度只在本次会话有效。';
-    n.textContent = '拖动参数，图像、表达式、顶点与截距同步更新。' + suffix;
+    n.textContent = '拖动参数，图像、表达式、顶点与截距同步更新。Drag b and watch the vertex. ' + suffix;
   };
 
   /* ---------------- 图像与信息 ---------------- */
@@ -3514,7 +3524,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
     if (!box || box.dataset.built === '1') return;
     var spec = [
       { k: 'a', label: 'a', hint: '开口' },
-      { k: 'b', label: 'b', hint: '位置' },
+      { k: 'b', label: 'b', hint: '位置 · Drag b' },
       { k: 'c', label: 'c', hint: '截距' }
     ];
     box.innerHTML = spec.map(function (p) {
@@ -4193,13 +4203,13 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
       fb = '<div class="feedback ' + (s.predict.correct ? 'is-right' : 'is-wrong') + '">' +
         '<p class="feedback__title">' + (s.predict.correct ? '你的判断和图像一致' : '你的判断和图像不一致——正好，这就是要验证的地方') + '</p>' +
         '<p>' + esc(pr.reveal) + '</p></div>' +
-        '<div class="form-actions"><button type="button" class="btn btn--primary" id="btnVerify">把参数调到预测情境，亲眼验证</button></div>';
+        '<div class="form-actions"><button type="button" class="btn btn--primary" id="btnVerify">把参数调到预测情境，亲眼验证 · 2 Drag b, 3 Compare</button></div>';
     }
 
-    box.innerHTML = '<p class="task-lead">先猜一猜，再看图像</p>' +
+    box.innerHTML = '<p class="task-lead">先猜一猜，再看图像 · 1 Predict</p>' +
       '<div class="task-q">' + esc(pr.stem) + '</div>' +
       '<div class="choices">' + rows + '</div>' +
-      (s.predict.answered ? '' : '<div class="form-actions"><button type="button" class="btn btn--primary" id="btnPredict" ' + (picked ? '' : 'disabled') + '>提交预测</button></div>') +
+      (s.predict.answered ? '' : '<div class="form-actions"><button type="button" class="btn btn--primary" id="btnPredict" ' + (picked ? '' : 'disabled') + '>提交预测 · Lock prediction</button></div>') +
       fb +
       '<p class="task-note">这一步没有提示按钮：先说出你的判断，再让图像回答。</p>';
   }
@@ -4275,7 +4285,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
     box.innerHTML = '<p class="task-lead">第 ' + (idx + 1) + ' / ' + steps.length + ' 步 · ' + esc(step.title) + '</p>' +
       '<div class="task-q">' + body + '</div>' +
       (formula ? '<code class="formula">' + esc(formula) + '</code>' : '') +
-      '<div class="form-actions"><button type="button" class="btn btn--primary" id="btnNextStep">' + (last ? '进入练习' : '下一步') + '</button></div>' +
+      '<div class="form-actions"><button type="button" class="btn btn--primary" id="btnNextStep">' + (last ? '进入练习 · Practice' : '下一步 · Next') + '</button></div>' +
       '<p class="task-note">一次只讲一件事。上面的数字都来自你当前的图像。</p>';
   }
 
@@ -5105,6 +5115,20 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
     app.renderMode();
     bindEvents();
 
+    var reviewMode = /[?&]review=1(?:&|$)/.test(global.location ? global.location.search : '');
+    if (reviewMode) {
+      app.state = F.createState();
+      app.state.grade = 'junior';
+      app.state.selfLevel = 'mixed';
+      app.state.lessonId = 'b-vertex';
+      if (app.els.questionInput) app.els.questionInput.value = '';
+      beginSession();
+      app.state.level = 'mixed';
+      app.state.levelNote = 'Reviewer path: diagnosis skipped.';
+      enterPredict();
+      app.toast('Reviewer path: 1 Predict, 2 Drag b, 3 Compare');
+      return;
+    }
     var saved = app.loadSaved();
     if (saved) {
       app.state = Object.assign(F.createState(), saved);
