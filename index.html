@@ -4201,8 +4201,8 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
     var fb = '';
     if (s.predict.answered) {
       fb = '<div class="feedback ' + (s.predict.correct ? 'is-right' : 'is-wrong') + '">' +
-        '<p class="feedback__title">' + (s.predict.correct ? '你的判断和图像一致' : '你的判断和图像不一致——正好，这就是要验证的地方') + '</p>' +
-        '<p>' + esc(pr.reveal) + '</p></div>' +
+        '<p class="feedback__title">' + (s.predict.correct ? '预测已锁定 · Prediction locked' : '预测已锁定——这正是很多人的第一反应 · Prediction locked') + '</p>' +
+        '<p>先不揭晓公式，让图像回答：下一步 <strong>2 Drag b</strong>（点下面按钮跳到预测情境，原曲线会留作 ghost 对比），再 <strong>3 Compare</strong> 两条曲线和顶点读数，公式随后揭晓。</p></div>' +
         '<div class="form-actions"><button type="button" class="btn btn--primary" id="btnVerify">把参数调到预测情境，亲眼验证 · 2 Drag b, 3 Compare</button></div>';
     }
 
@@ -5074,7 +5074,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
       s.misconceptions.push(picked.misconception);
     }
     app.pushFeed('student', '<p>我选 ' + esc(s.predict.choice) + '：' + esc(picked.text || '') + '</p>');
-    coachSays('<p>' + (s.predict.correct ? '判断和图像一致。' : '这个判断正是很多人的第一反应，先别改，让图像来说话。') + '</p><p>' + esc(pr.reveal) + '</p>');
+    coachSays('<p>' + (s.predict.correct ? '预测已锁定。' : '这个判断正是很多人的第一反应，先别改。') + '先不给公式——点「亲眼验证」，原曲线会留作 ghost，拖动 b 后再对比揭晓（2 Drag b → 3 Compare）。</p>');
     app.renderTask();
     app.save();
   }
@@ -5083,9 +5083,19 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
     var s = app.state;
     var lesson = D.getLesson(s.lessonId);
     var pr = F.predictFor(lesson, s.level);
+    var ghost = { a: s.params.a, b: s.params.b, c: s.params.c };
     s.params = { a: pr.scenario.a, b: pr.scenario.b, c: pr.scenario.c };
     app.onParamsChanged();
     enterExplore();
+    /* Linked feedback fix: keep the original parabola as a ghost so both
+       curves are visible at once, and only now reveal the formula. */
+    s.snapshot = ghost;
+    app.onParamsChanged();
+    app.renderTask();
+    coachSays('<p><strong>3 Compare：</strong>浅色 ghost 是原来的曲线，实线是调到预测情境后的曲线，两条同时在图上。' +
+      (s.predict.correct ? '你的判断和图像一致。' : '对照顶点读数，看它和你的预测差在哪。') +
+      '</p><p>' + esc(pr.reveal) + '</p><p>下一步：按右侧清单继续拖动 b 完成小任务，清单打满后点「记录观察并继续」。</p>');
+    app.save();
   }
 
   function flipSign() {
